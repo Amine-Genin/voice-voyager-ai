@@ -13,8 +13,10 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RespirationRouteImport } from './routes/respiration'
 import { Route as ParentsRouteImport } from './routes/parents'
 import { Route as JouerRouteImport } from './routes/jouer'
+import { Route as EnfantRouteImport } from './routes/enfant'
 import { Route as CompagnonRouteImport } from './routes/compagnon'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ParentsAuthRouteImport } from './routes/parents.auth'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -36,6 +38,11 @@ const JouerRoute = JouerRouteImport.update({
   path: '/jouer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnfantRoute = EnfantRouteImport.update({
+  id: '/enfant',
+  path: '/enfant',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompagnonRoute = CompagnonRouteImport.update({
   id: '/compagnon',
   path: '/compagnon',
@@ -46,64 +53,82 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ParentsAuthRoute = ParentsAuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => ParentsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
+  '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
-  '/parents': typeof ParentsRoute
+  '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/parents/auth': typeof ParentsAuthRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
+  '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
-  '/parents': typeof ParentsRoute
+  '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/parents/auth': typeof ParentsAuthRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
+  '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
-  '/parents': typeof ParentsRoute
+  '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/parents/auth': typeof ParentsAuthRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/compagnon'
+    | '/enfant'
     | '/jouer'
     | '/parents'
     | '/respiration'
     | '/sitemap.xml'
+    | '/parents/auth'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/compagnon'
+    | '/enfant'
     | '/jouer'
     | '/parents'
     | '/respiration'
     | '/sitemap.xml'
+    | '/parents/auth'
   id:
     | '__root__'
     | '/'
     | '/compagnon'
+    | '/enfant'
     | '/jouer'
     | '/parents'
     | '/respiration'
     | '/sitemap.xml'
+    | '/parents/auth'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CompagnonRoute: typeof CompagnonRoute
+  EnfantRoute: typeof EnfantRoute
   JouerRoute: typeof JouerRoute
-  ParentsRoute: typeof ParentsRoute
+  ParentsRoute: typeof ParentsRouteWithChildren
   RespirationRoute: typeof RespirationRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
@@ -138,6 +163,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JouerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/enfant': {
+      id: '/enfant'
+      path: '/enfant'
+      fullPath: '/enfant'
+      preLoaderRoute: typeof EnfantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compagnon': {
       id: '/compagnon'
       path: '/compagnon'
@@ -152,17 +184,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/parents/auth': {
+      id: '/parents/auth'
+      path: '/auth'
+      fullPath: '/parents/auth'
+      preLoaderRoute: typeof ParentsAuthRouteImport
+      parentRoute: typeof ParentsRoute
+    }
   }
 }
+
+interface ParentsRouteChildren {
+  ParentsAuthRoute: typeof ParentsAuthRoute
+}
+
+const ParentsRouteChildren: ParentsRouteChildren = {
+  ParentsAuthRoute: ParentsAuthRoute,
+}
+
+const ParentsRouteWithChildren =
+  ParentsRoute._addFileChildren(ParentsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CompagnonRoute: CompagnonRoute,
+  EnfantRoute: EnfantRoute,
   JouerRoute: JouerRoute,
-  ParentsRoute: ParentsRoute,
+  ParentsRoute: ParentsRouteWithChildren,
   RespirationRoute: RespirationRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
