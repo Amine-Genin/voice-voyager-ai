@@ -9,12 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RespirationRouteImport } from './routes/respiration'
 import { Route as ParentsRouteImport } from './routes/parents'
 import { Route as JouerRouteImport } from './routes/jouer'
 import { Route as CompagnonRouteImport } from './routes/compagnon'
 import { Route as IndexRouteImport } from './routes/index'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RespirationRoute = RespirationRouteImport.update({
   id: '/respiration',
   path: '/respiration',
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/jouer': typeof JouerRoute
   '/parents': typeof ParentsRoute
   '/respiration': typeof RespirationRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/jouer': typeof JouerRoute
   '/parents': typeof ParentsRoute
   '/respiration': typeof RespirationRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,33 @@ export interface FileRoutesById {
   '/jouer': typeof JouerRoute
   '/parents': typeof ParentsRoute
   '/respiration': typeof RespirationRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/compagnon' | '/jouer' | '/parents' | '/respiration'
+  fullPaths:
+    | '/'
+    | '/compagnon'
+    | '/jouer'
+    | '/parents'
+    | '/respiration'
+    | '/sitemap.xml'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/compagnon' | '/jouer' | '/parents' | '/respiration'
-  id: '__root__' | '/' | '/compagnon' | '/jouer' | '/parents' | '/respiration'
+  to:
+    | '/'
+    | '/compagnon'
+    | '/jouer'
+    | '/parents'
+    | '/respiration'
+    | '/sitemap.xml'
+  id:
+    | '__root__'
+    | '/'
+    | '/compagnon'
+    | '/jouer'
+    | '/parents'
+    | '/respiration'
+    | '/sitemap.xml'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,10 +105,18 @@ export interface RootRouteChildren {
   JouerRoute: typeof JouerRoute
   ParentsRoute: typeof ParentsRoute
   RespirationRoute: typeof RespirationRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/respiration': {
       id: '/respiration'
       path: '/respiration'
@@ -125,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   JouerRoute: JouerRoute,
   ParentsRoute: ParentsRoute,
   RespirationRoute: RespirationRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
