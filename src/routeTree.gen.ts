@@ -19,6 +19,7 @@ import { Route as DuelRouteImport } from './routes/duel'
 import { Route as CompagnonRouteImport } from './routes/compagnon'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ParentsAuthRouteImport } from './routes/parents.auth'
+import { Route as MatchRoomIdRouteImport } from './routes/match.$roomId'
 
 const SortilegesRoute = SortilegesRouteImport.update({
   id: '/sortileges',
@@ -70,6 +71,11 @@ const ParentsAuthRoute = ParentsAuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => ParentsRoute,
 } as any)
+const MatchRoomIdRoute = MatchRoomIdRouteImport.update({
+  id: '/match/$roomId',
+  path: '/match/$roomId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sortileges': typeof SortilegesRoute
+  '/match/$roomId': typeof MatchRoomIdRoute
   '/parents/auth': typeof ParentsAuthRoute
 }
 export interface FileRoutesByTo {
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sortileges': typeof SortilegesRoute
+  '/match/$roomId': typeof MatchRoomIdRoute
   '/parents/auth': typeof ParentsAuthRoute
 }
 export interface FileRoutesById {
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sortileges': typeof SortilegesRoute
+  '/match/$roomId': typeof MatchRoomIdRoute
   '/parents/auth': typeof ParentsAuthRoute
 }
 export interface FileRouteTypes {
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/respiration'
     | '/sitemap.xml'
     | '/sortileges'
+    | '/match/$roomId'
     | '/parents/auth'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/respiration'
     | '/sitemap.xml'
     | '/sortileges'
+    | '/match/$roomId'
     | '/parents/auth'
   id:
     | '__root__'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/respiration'
     | '/sitemap.xml'
     | '/sortileges'
+    | '/match/$roomId'
     | '/parents/auth'
   fileRoutesById: FileRoutesById
 }
@@ -157,6 +169,7 @@ export interface RootRouteChildren {
   RespirationRoute: typeof RespirationRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SortilegesRoute: typeof SortilegesRoute
+  MatchRoomIdRoute: typeof MatchRoomIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ParentsAuthRouteImport
       parentRoute: typeof ParentsRoute
     }
+    '/match/$roomId': {
+      id: '/match/$roomId'
+      path: '/match/$roomId'
+      fullPath: '/match/$roomId'
+      preLoaderRoute: typeof MatchRoomIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -255,6 +275,7 @@ const rootRouteChildren: RootRouteChildren = {
   RespirationRoute: RespirationRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SortilegesRoute: SortilegesRoute,
+  MatchRoomIdRoute: MatchRoomIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
