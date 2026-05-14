@@ -172,7 +172,21 @@ function ParentsDashboard() {
             </section>
 
             <section className="rounded-3xl bg-background p-6 shadow-soft">
-              <h3 className="font-bold mb-4">Dernières sessions de {activeChild?.display_name ?? ""}</h3>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h3 className="font-bold">Dernières sessions de {activeChild?.display_name ?? ""}</h3>
+                <button
+                  onClick={() => activeChild && generateChildReport({
+                    childName: activeChild.display_name ?? "Enfant",
+                    parentName: profile?.display_name ?? user.email ?? "Parent",
+                    stars: activeChild.stars ?? 0,
+                    sessions,
+                  })}
+                  disabled={!activeChild}
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold shadow-soft hover:opacity-90 disabled:opacity-50"
+                >
+                  <FileDown className="h-4 w-4" /> Télécharger le rapport PDF
+                </button>
+              </div>
               {sessions.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Aucune session pour l'instant.</p>
               ) : (
