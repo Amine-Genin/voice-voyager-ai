@@ -124,13 +124,11 @@
   .shadow-pop { box-shadow: var(--shadow-pop); }
 }
 
-@keyframes float-slow {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-@keyframes breathe {
-  0%, 100% { transform: scale(1); opacity: .9; }
-  50% { transform: scale(1.35); opacity: 1; }
-}
+@keyframes float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes breathe { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.35); opacity: 1; } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@keyframes flash { 0% { opacity: 0.7; } 100% { opacity: 0; } }
 .animate-float { animation: float-slow 4s ease-in-out infinite; }
 .animate-breathe { animation: breathe 8s ease-in-out infinite; }
+.animate-shake { animation: shake 0.5s ease-in-out; }
+.animate-flash { animation: flash 0.6s ease-out forwards; }

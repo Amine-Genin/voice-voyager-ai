@@ -14,16 +14,191 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      match_events: {
+        Row: {
+          created_at: string
+          id: string
+          payload: Json
+          room_id: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          payload?: Json
+          room_id: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: Json
+          room_id?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_events_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "match_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_rooms: {
+        Row: {
+          created_at: string
+          current_word: string | null
+          game_type: Database["public"]["Enums"]["game_type"]
+          guest_hp: number
+          guest_id: string | null
+          guest_score: number
+          host_hp: number
+          host_id: string
+          host_score: number
+          id: string
+          invite_code: string | null
+          round: number
+          status: Database["public"]["Enums"]["room_status"]
+          total_rounds: number
+          turn_user_id: string | null
+          updated_at: string
+          winner_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          current_word?: string | null
+          game_type: Database["public"]["Enums"]["game_type"]
+          guest_hp?: number
+          guest_id?: string | null
+          guest_score?: number
+          host_hp?: number
+          host_id: string
+          host_score?: number
+          id?: string
+          invite_code?: string | null
+          round?: number
+          status?: Database["public"]["Enums"]["room_status"]
+          total_rounds?: number
+          turn_user_id?: string | null
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          current_word?: string | null
+          game_type?: Database["public"]["Enums"]["game_type"]
+          guest_hp?: number
+          guest_id?: string | null
+          guest_score?: number
+          host_hp?: number
+          host_id?: string
+          host_score?: number
+          id?: string
+          invite_code?: string | null
+          round?: number
+          status?: Database["public"]["Enums"]["room_status"]
+          total_rounds?: number
+          turn_user_id?: string | null
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          child_code: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          parent_id: string | null
+          role: Database["public"]["Enums"]["user_role"]
+          stars: number
+          updated_at: string
+        }
+        Insert: {
+          child_code?: string | null
+          created_at?: string
+          display_name?: string | null
+          id: string
+          parent_id?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+          stars?: number
+          updated_at?: string
+        }
+        Update: {
+          child_code?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          parent_id?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+          stars?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sessions: {
+        Row: {
+          created_at: string
+          detail: string | null
+          duration_sec: number
+          id: string
+          score: number
+          type: Database["public"]["Enums"]["session_type"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          duration_sec?: number
+          id?: string
+          score?: number
+          type: Database["public"]["Enums"]["session_type"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          duration_sec?: number
+          id?: string
+          score?: number
+          type?: Database["public"]["Enums"]["session_type"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_my_child: { Args: { _child_id: string }; Returns: boolean }
+      is_opponent: { Args: { _other: string }; Returns: boolean }
+      is_room_participant: { Args: { _room_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      game_type: "pronunciation" | "spell_duel"
+      room_status: "waiting" | "playing" | "finished" | "abandoned"
+      session_type:
+        | "prononciation"
+        | "respiration"
+        | "compagnon"
+        | "duel"
+        | "sortilege"
+      user_role: "parent" | "child"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +325,17 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      game_type: ["pronunciation", "spell_duel"],
+      room_status: ["waiting", "playing", "finished", "abandoned"],
+      session_type: [
+        "prononciation",
+        "respiration",
+        "compagnon",
+        "duel",
+        "sortilege",
+      ],
+      user_role: ["parent", "child"],
+    },
   },
 } as const
