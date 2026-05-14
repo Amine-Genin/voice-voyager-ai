@@ -9,8 +9,32 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as RespirationRouteImport } from './routes/respiration'
+import { Route as ParentsRouteImport } from './routes/parents'
+import { Route as JouerRouteImport } from './routes/jouer'
+import { Route as CompagnonRouteImport } from './routes/compagnon'
 import { Route as IndexRouteImport } from './routes/index'
 
+const RespirationRoute = RespirationRouteImport.update({
+  id: '/respiration',
+  path: '/respiration',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParentsRoute = ParentsRouteImport.update({
+  id: '/parents',
+  path: '/parents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JouerRoute = JouerRouteImport.update({
+  id: '/jouer',
+  path: '/jouer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompagnonRoute = CompagnonRouteImport.update({
+  id: '/compagnon',
+  path: '/compagnon',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +43,72 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/compagnon': typeof CompagnonRoute
+  '/jouer': typeof JouerRoute
+  '/parents': typeof ParentsRoute
+  '/respiration': typeof RespirationRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/compagnon': typeof CompagnonRoute
+  '/jouer': typeof JouerRoute
+  '/parents': typeof ParentsRoute
+  '/respiration': typeof RespirationRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/compagnon': typeof CompagnonRoute
+  '/jouer': typeof JouerRoute
+  '/parents': typeof ParentsRoute
+  '/respiration': typeof RespirationRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/compagnon' | '/jouer' | '/parents' | '/respiration'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/compagnon' | '/jouer' | '/parents' | '/respiration'
+  id: '__root__' | '/' | '/compagnon' | '/jouer' | '/parents' | '/respiration'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CompagnonRoute: typeof CompagnonRoute
+  JouerRoute: typeof JouerRoute
+  ParentsRoute: typeof ParentsRoute
+  RespirationRoute: typeof RespirationRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/respiration': {
+      id: '/respiration'
+      path: '/respiration'
+      fullPath: '/respiration'
+      preLoaderRoute: typeof RespirationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parents': {
+      id: '/parents'
+      path: '/parents'
+      fullPath: '/parents'
+      preLoaderRoute: typeof ParentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jouer': {
+      id: '/jouer'
+      path: '/jouer'
+      fullPath: '/jouer'
+      preLoaderRoute: typeof JouerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compagnon': {
+      id: '/compagnon'
+      path: '/compagnon'
+      fullPath: '/compagnon'
+      preLoaderRoute: typeof CompagnonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,7 +121,21 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CompagnonRoute: CompagnonRoute,
+  JouerRoute: JouerRoute,
+  ParentsRoute: ParentsRoute,
+  RespirationRoute: RespirationRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
