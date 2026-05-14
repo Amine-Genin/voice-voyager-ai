@@ -135,7 +135,10 @@ export const submitWord = createServerFn({ method: "POST" })
     const isGuest = room.guest_id === userId;
     if (!isHost && !isGuest) throw new Error("Tu n'es pas dans cette partie.");
 
-    const update: Record<string, unknown> = {};
+    const update: {
+      host_score?: number; guest_score?: number; round?: number;
+      current_word?: string; status?: "playing" | "finished"; winner_id?: string | null;
+    } = {};
     if (isHost) update.host_score = (room.host_score ?? 0) + data.score;
     else update.guest_score = (room.guest_score ?? 0) + data.score;
 
@@ -216,7 +219,10 @@ export const castSpell = createServerFn({ method: "POST" })
     }
 
     const otherId = isHost ? room.guest_id : room.host_id;
-    const update: Record<string, unknown> = {
+    const update: {
+      host_hp: number; guest_hp: number; turn_user_id: string | null; round: number;
+      status?: "finished"; winner_id?: string | null;
+    } = {
       host_hp: hostHp,
       guest_hp: guestHp,
       turn_user_id: otherId,
