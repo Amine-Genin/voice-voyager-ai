@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Mic, Wind, Sparkles, Star, Swords, Wand2, LogOut, KeyRound } from "lucide-react";
+import { Mic, Wind, Sparkles, Star, Swords, Wand2, LogOut, KeyRound, AlertCircle, RefreshCw, CheckCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import hero from "@/assets/hero.jpg";
 import mascot from "@/assets/mascot.png";
@@ -12,23 +12,37 @@ export const Route = createFileRoute("/enfant")({
   component: Enfant,
 });
 
-const activities = [
+const activities: Array<{ to: string; icon: any; title: string; desc: string; bg: string; badge?: string }> = [
+  { to: "/diagnostic", icon: Mic, title: "Diagnostic vocal", desc: "Aide-moi à comprendre ta prononciation", bg: "bg-purple-100 dark:bg-purple-900/30", badge: "Recommandé" },
   { to: "/jouer", icon: Mic, title: "Jeux de prononciation", desc: "Répète des mots avec Foxy", bg: "bg-primary/30" },
   { to: "/respiration", icon: Wind, title: "Respiration magique", desc: "Souffle sur la bulle de calme", bg: "bg-accent/40" },
   { to: "/duel", icon: Swords, title: "Duel d'amis", desc: "Affronte un ami à la prononciation", bg: "bg-sun/60" },
   { to: "/sortileges", icon: Wand2, title: "Duel de sortilèges", desc: "Lance des sorts en parlant", bg: "bg-secondary/40" },
   { to: "/compagnon", icon: Sparkles, title: "Discuter avec Foxy", desc: "Ton compagnon IA t'écoute", bg: "bg-mint/40" },
-] as const;
+];
 
 function Enfant() {
   const nav = useNavigate();
   const [ready, setReady] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState("");
+  const [diagnosticResults, setDiagnosticResults] = useState<any>(null);
   const { data: profile, refetch } = useProfile();
 
   useEffect(() => {
     ensureChildSession().then(() => setReady(true)).catch(() => setReady(true));
+  }, []);
+
+  useEffect(() => {
+    // Load diagnostic results from localStorage
+    const stored = localStorage.getItem("diagnosticResults");
+    if (stored) {
+      try {
+        setDiagnosticResults(JSON.parse(stored));
+      } catch (e) {
+        console.error("Failed to parse diagnostic results", e);
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -48,6 +62,11 @@ function Enfant() {
   const logout = async () => {
     await supabase.auth.signOut();
     nav({ to: "/" });
+  };
+
+  const clearDiagnosticResults = () => {
+    localStorage.removeItem("diagnosticResults");
+    setDiagnosticResults(null);
   };
 
   if (!ready) return <FullLoader />;
@@ -125,12 +144,67 @@ function Enfant() {
           </div>
         </section>
 
-        <section className="mt-12">
+        {diagnosticResults && (
+          <section className="mt-8 rounded-3xl border-2 border-dashed border-primary/40 bg-primary/5 p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-4">
+                <div className={`rounded-full p-2 ${
+                  diagnosticResults.assessment.level === "Excellent" ? "bg-green-100" :
+                  diagnosticResults.assessment.level === "Bon" ? "bg-blue-100" :
+                  diagnosticResults.assessment.level === "À améliorer" ? "bg-orange-100" : "bg-red-100"
+                }`}>
+                  {diagnosticResults.assessment.level === "Excellent" ? (
+                    <CheckCircle className="h-6 w-6 text-green-600" />
+                  ) : (
+                    <AlertCircle className="h-6 w-6 text-orange-600" />
+                  )}
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg">Diagnostic vocal: {diagnosticResults.assessment.level}</h3>
+                  <p className="text-sm text-foreground/70 mt-1">{diagnosticResults.assessment.message}</p>
+                </div>
+              </div>
+              <button
+                onClick={() => nav({ to: "/diagnostic" })}
+                className="rounded-lg bg-primary/20 p-2 hover:bg-primary/30 transition"
+                title="Refaire le diagnostic"
+              >
+                <RefreshCw className="h-5 w-5" />
+              </button>
+            </div>
+          </section>
+        )}
+
+        {!diagnosticResults && (
+          <section className="mt-8 rounded-3xl border-2 border-dashed border-accent/40 bg-accent/5 p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="font-bold text-lg">Diagnostic vocal recommandé</h3>
+                <p className="text-sm text-foreground/70 mt-1">
+                  Faire un diagnostic vocal nous aidera à mieux comprendre comment tu prononces et à te proposer les meilleurs exercices.
+                </p>
+              </div>
+              <Link
+                to="/diagnostic"
+                className="rounded-lg bg-accent text-accent-foreground px-4 py-2 font-semibold hover:bg-accent/90 transition whitespace-nowrap"
+              >
+                Commencer
+              </Link>
+            </div>
+          </section>
+        )}
+
+        </section>
           <h2 className="text-2xl font-bold mb-5">Choisis une activité</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {activities.map((a) => (
               <Link key={a.to} to={a.to}
-                className={`group rounded-3xl ${a.bg} p-6 shadow-soft hover:shadow-pop hover:-translate-y-1 transition-all`}>
+                className={`group rounded-3xl ${a.bg} p-6 shadow-soft hover:shadow-pop hover:-translate-y-1 transition-all relative`}>
+                {a.badge && (
+                  <span className="absolute top-3 right-3 inline-flex items-center rounded-full bg-primary/80 text-primary-foreground px-2 py-1 text-xs font-semibold">
+                    {a.badge}
+                  </span>
+                )}
                 <div className="rounded-2xl bg-background/70 p-3 inline-block group-hover:scale-110 transition-transform">
                   <a.icon className="h-7 w-7" />
                 </div>
