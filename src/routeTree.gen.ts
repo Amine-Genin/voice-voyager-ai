@@ -9,15 +9,22 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SortilegesRouteImport } from './routes/sortileges'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RespirationRouteImport } from './routes/respiration'
 import { Route as ParentsRouteImport } from './routes/parents'
 import { Route as JouerRouteImport } from './routes/jouer'
 import { Route as EnfantRouteImport } from './routes/enfant'
+import { Route as DuelRouteImport } from './routes/duel'
 import { Route as CompagnonRouteImport } from './routes/compagnon'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ParentsAuthRouteImport } from './routes/parents.auth'
 
+const SortilegesRoute = SortilegesRouteImport.update({
+  id: '/sortileges',
+  path: '/sortileges',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -43,6 +50,11 @@ const EnfantRoute = EnfantRouteImport.update({
   path: '/enfant',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DuelRoute = DuelRouteImport.update({
+  id: '/duel',
+  path: '/duel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompagnonRoute = CompagnonRouteImport.update({
   id: '/compagnon',
   path: '/compagnon',
@@ -62,32 +74,38 @@ const ParentsAuthRoute = ParentsAuthRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
+  '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
   '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sortileges': typeof SortilegesRoute
   '/parents/auth': typeof ParentsAuthRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
+  '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
   '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sortileges': typeof SortilegesRoute
   '/parents/auth': typeof ParentsAuthRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
+  '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
   '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sortileges': typeof SortilegesRoute
   '/parents/auth': typeof ParentsAuthRoute
 }
 export interface FileRouteTypes {
@@ -95,46 +113,61 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/compagnon'
+    | '/duel'
     | '/enfant'
     | '/jouer'
     | '/parents'
     | '/respiration'
     | '/sitemap.xml'
+    | '/sortileges'
     | '/parents/auth'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/compagnon'
+    | '/duel'
     | '/enfant'
     | '/jouer'
     | '/parents'
     | '/respiration'
     | '/sitemap.xml'
+    | '/sortileges'
     | '/parents/auth'
   id:
     | '__root__'
     | '/'
     | '/compagnon'
+    | '/duel'
     | '/enfant'
     | '/jouer'
     | '/parents'
     | '/respiration'
     | '/sitemap.xml'
+    | '/sortileges'
     | '/parents/auth'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CompagnonRoute: typeof CompagnonRoute
+  DuelRoute: typeof DuelRoute
   EnfantRoute: typeof EnfantRoute
   JouerRoute: typeof JouerRoute
   ParentsRoute: typeof ParentsRouteWithChildren
   RespirationRoute: typeof RespirationRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SortilegesRoute: typeof SortilegesRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sortileges': {
+      id: '/sortileges'
+      path: '/sortileges'
+      fullPath: '/sortileges'
+      preLoaderRoute: typeof SortilegesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -168,6 +201,13 @@ declare module '@tanstack/react-router' {
       path: '/enfant'
       fullPath: '/enfant'
       preLoaderRoute: typeof EnfantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/duel': {
+      id: '/duel'
+      path: '/duel'
+      fullPath: '/duel'
+      preLoaderRoute: typeof DuelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/compagnon': {
@@ -208,11 +248,13 @@ const ParentsRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CompagnonRoute: CompagnonRoute,
+  DuelRoute: DuelRoute,
   EnfantRoute: EnfantRoute,
   JouerRoute: JouerRoute,
   ParentsRoute: ParentsRouteWithChildren,
   RespirationRoute: RespirationRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SortilegesRoute: SortilegesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
