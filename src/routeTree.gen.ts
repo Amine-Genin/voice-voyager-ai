@@ -16,6 +16,7 @@ import { Route as ParentsRouteImport } from './routes/parents'
 import { Route as JouerRouteImport } from './routes/jouer'
 import { Route as EnfantRouteImport } from './routes/enfant'
 import { Route as DuelRouteImport } from './routes/duel'
+import { Route as DiagnosticRouteImport } from './routes/diagnostic'
 import { Route as CompagnonRouteImport } from './routes/compagnon'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ParentsAuthRouteImport } from './routes/parents.auth'
@@ -56,6 +57,11 @@ const DuelRoute = DuelRouteImport.update({
   path: '/duel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiagnosticRoute = DiagnosticRouteImport.update({
+  id: '/diagnostic',
+  path: '/diagnostic',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompagnonRoute = CompagnonRouteImport.update({
   id: '/compagnon',
   path: '/compagnon',
@@ -80,6 +86,7 @@ const MatchRoomIdRoute = MatchRoomIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
+  '/diagnostic': typeof DiagnosticRoute
   '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
+  '/diagnostic': typeof DiagnosticRoute
   '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
+  '/diagnostic': typeof DiagnosticRoute
   '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/compagnon'
+    | '/diagnostic'
     | '/duel'
     | '/enfant'
     | '/jouer'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/compagnon'
+    | '/diagnostic'
     | '/duel'
     | '/enfant'
     | '/jouer'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/compagnon'
+    | '/diagnostic'
     | '/duel'
     | '/enfant'
     | '/jouer'
@@ -162,6 +174,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CompagnonRoute: typeof CompagnonRoute
+  DiagnosticRoute: typeof DiagnosticRoute
   DuelRoute: typeof DuelRoute
   EnfantRoute: typeof EnfantRoute
   JouerRoute: typeof JouerRoute
@@ -223,6 +236,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DuelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/diagnostic': {
+      id: '/diagnostic'
+      path: '/diagnostic'
+      fullPath: '/diagnostic'
+      preLoaderRoute: typeof DiagnosticRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compagnon': {
       id: '/compagnon'
       path: '/compagnon'
@@ -268,6 +288,7 @@ const ParentsRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CompagnonRoute: CompagnonRoute,
+  DiagnosticRoute: DiagnosticRoute,
   DuelRoute: DuelRoute,
   EnfantRoute: EnfantRoute,
   JouerRoute: JouerRoute,

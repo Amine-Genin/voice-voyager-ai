@@ -194,7 +194,7 @@ function Enfant() {
           </section>
         )}
 
-        </section>
+        <section className="mt-8">
           <h2 className="text-2xl font-bold mb-5">Choisis une activité</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {activities.map((a) => (

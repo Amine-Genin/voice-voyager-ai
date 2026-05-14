@@ -19,22 +19,38 @@ A modern full-stack web application built with **TanStack Start**, **React**, an
 
 ## Prerequisites
 
-- **Bun** - Fast JavaScript runtime (install from [bun.sh](https://bun.sh))
-- Node.js 18+ (optional, if using npm/yarn instead of Bun)
+- **Node.js** 18+ (recommended). `npm` is included with Node.
+- **Bun** (optional) — fast JavaScript runtime. Install from https://bun.sh if you prefer `bun` commands.
+
+Install either Node (for `npm`/`yarn`) or Bun depending on your preferred package manager.
 
 ## Getting Started
 
 ### 1. Install Dependencies
-```bash
+
+Using npm (recommended):
+```powershell
+npm install
+```
+
+Or using Bun:
+```powershell
 bun install
 ```
 
 ### 2. Start Development Server
-```bash
+
+Using npm:
+```powershell
+npm run dev
+```
+
+Using Bun:
+```powershell
 bun run dev
 ```
 
-The application will be available at `http://localhost:5173` (or the port shown in your terminal).
+The dev server will print the URL (for example `http://localhost:5173` or another port if 5173 is busy).
 
 ### 3. Environment Variables
 
@@ -44,14 +60,16 @@ The `.env` file is pre-configured with Supabase credentials:
 
 ## Available Scripts
 
-| Command | Description |
-|---------|-------------|
-| `bun run dev` | Start development server with hot reload |
-| `bun run build` | Build for production |
-| `bun run build:dev` | Build in development mode |
-| `bun run preview` | Preview production build locally |
-| `bun run lint` | Run ESLint to check code quality |
-| `bun run format` | Format code with Prettier |
+Scripts are defined in `package.json` and can be run with `npm run <script>` or `bun run <script>`.
+
+Common scripts:
+
+- `dev` — Start Vite dev server (hot reload).
+- `build` — Build for production.
+- `build:dev` — Build in development mode.
+- `preview` — Preview the production build locally.
+- `lint` — Run ESLint.
+- `format` — Run Prettier to format code.
 
 ## Project Structure
 
@@ -86,8 +104,11 @@ src/
 - **Prettier** - Code formatting
 - **TypeScript** - Full type safety
 
-Run checks before committing:
-```bash
+Run checks before committing (npm or bun):
+```powershell
+npm run lint
+npm run format
+# or
 bun run lint
 bun run format
 ```
@@ -99,7 +120,9 @@ The dev server includes HMR for instant updates when you save files.
 ## Building & Deployment
 
 ### Production Build
-```bash
+```powershell
+npm run build
+# or
 bun run build
 ```
 
@@ -123,24 +146,25 @@ supabase db push
 
 ## Troubleshooting
 
-### Bun Installation Issues
-If `winget` installation fails, try:
+### Common issues
+
+- Port already in use: the dev server will try the next available port automatically. To force a port:
 ```powershell
-npm install -g bun
-# OR
-irm https://bun.sh/install.ps1 | iex
+npm run dev -- --port 3000
+# or
+bun run dev -- --port 3000
 ```
 
-### Port Already in Use
-```bash
-bun run dev --port 3000  # Use a different port
-```
-
-### Clear Cache & Reinstall
-```bash
-rm -r node_modules
+- Clear cache & reinstall:
+```powershell
+rm -rf node_modules
+npm install
+# or
 bun install
 ```
+
+### JSX / compile errors in routes
+If you see a JSX parsing error referencing a route file (for example a mismatched/unterminated tag), check the route component. A recent fix was made to [src/routes/enfant.tsx](src/routes/enfant.tsx) to correct a mismatched `</section>` tag — if you still see issues, open that file and look for unclosed JSX tags.
 
 ## Contributing
 
