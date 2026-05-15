@@ -9,6 +9,7 @@ const items = [
   { to: "/compagnon", label: "Foxy", icon: Sparkles },
   { to: "/duel", label: "Duel", icon: Swords },
   { to: "/sortileges", label: "Sorts", icon: Wand2 },
+  { to: "/mon-profil", label: "Mon profil", icon: Home },
 ] as const;
 
 export function AppNav() {

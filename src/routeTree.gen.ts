@@ -13,6 +13,7 @@ import { Route as SortilegesRouteImport } from './routes/sortileges'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RespirationRouteImport } from './routes/respiration'
 import { Route as ParentsRouteImport } from './routes/parents'
+import { Route as MonProfilRouteImport } from './routes/mon-profil'
 import { Route as JouerRouteImport } from './routes/jouer'
 import { Route as EnfantRouteImport } from './routes/enfant'
 import { Route as DuelRouteImport } from './routes/duel'
@@ -40,6 +41,11 @@ const RespirationRoute = RespirationRouteImport.update({
 const ParentsRoute = ParentsRouteImport.update({
   id: '/parents',
   path: '/parents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MonProfilRoute = MonProfilRouteImport.update({
+  id: '/mon-profil',
+  path: '/mon-profil',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JouerRoute = JouerRouteImport.update({
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
+  '/mon-profil': typeof MonProfilRoute
   '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
+  '/mon-profil': typeof MonProfilRoute
   '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRoute
   '/jouer': typeof JouerRoute
+  '/mon-profil': typeof MonProfilRoute
   '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/duel'
     | '/enfant'
     | '/jouer'
+    | '/mon-profil'
     | '/parents'
     | '/respiration'
     | '/sitemap.xml'
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/duel'
     | '/enfant'
     | '/jouer'
+    | '/mon-profil'
     | '/parents'
     | '/respiration'
     | '/sitemap.xml'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/duel'
     | '/enfant'
     | '/jouer'
+    | '/mon-profil'
     | '/parents'
     | '/respiration'
     | '/sitemap.xml'
@@ -178,6 +190,7 @@ export interface RootRouteChildren {
   DuelRoute: typeof DuelRoute
   EnfantRoute: typeof EnfantRoute
   JouerRoute: typeof JouerRoute
+  MonProfilRoute: typeof MonProfilRoute
   ParentsRoute: typeof ParentsRouteWithChildren
   RespirationRoute: typeof RespirationRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -213,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/parents'
       fullPath: '/parents'
       preLoaderRoute: typeof ParentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mon-profil': {
+      id: '/mon-profil'
+      path: '/mon-profil'
+      fullPath: '/mon-profil'
+      preLoaderRoute: typeof MonProfilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jouer': {
@@ -292,6 +312,7 @@ const rootRouteChildren: RootRouteChildren = {
   DuelRoute: DuelRoute,
   EnfantRoute: EnfantRoute,
   JouerRoute: JouerRoute,
+  MonProfilRoute: MonProfilRoute,
   ParentsRoute: ParentsRouteWithChildren,
   RespirationRoute: RespirationRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
