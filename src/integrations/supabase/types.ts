@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      doctor_notifications: {
+        Row: {
+          child_id: string
+          created_at: string
+          doctor_id: string
+          id: string
+          kind: string
+          message: string
+          metadata: Json
+          scheduled_date: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          child_id: string
+          created_at?: string
+          doctor_id: string
+          id?: string
+          kind: string
+          message: string
+          metadata?: Json
+          scheduled_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          child_id?: string
+          created_at?: string
+          doctor_id?: string
+          id?: string
+          kind?: string
+          message?: string
+          metadata?: Json
+          scheduled_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_notifications_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "doctor_notifications_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_events: {
         Row: {
           created_at: string
@@ -114,6 +168,7 @@ export type Database = {
           child_code: string | null
           created_at: string
           display_name: string | null
+          doctor_id: string | null
           id: string
           parent_id: string | null
           role: Database["public"]["Enums"]["user_role"]
@@ -124,6 +179,7 @@ export type Database = {
           child_code?: string | null
           created_at?: string
           display_name?: string | null
+          doctor_id?: string | null
           id: string
           parent_id?: string | null
           role?: Database["public"]["Enums"]["user_role"]
@@ -134,6 +190,7 @@ export type Database = {
           child_code?: string | null
           created_at?: string
           display_name?: string | null
+          doctor_id?: string | null
           id?: string
           parent_id?: string | null
           role?: Database["public"]["Enums"]["user_role"]
@@ -186,6 +243,7 @@ export type Database = {
     }
     Functions: {
       is_my_child: { Args: { _child_id: string }; Returns: boolean }
+      is_my_patient: { Args: { _child_id: string }; Returns: boolean }
       is_opponent: { Args: { _other: string }; Returns: boolean }
       is_room_participant: { Args: { _room_id: string }; Returns: boolean }
     }
@@ -198,7 +256,7 @@ export type Database = {
         | "compagnon"
         | "duel"
         | "sortilege"
-      user_role: "parent" | "child"
+      user_role: "parent" | "child" | "doctor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -335,7 +393,7 @@ export const Constants = {
         "duel",
         "sortilege",
       ],
-      user_role: ["parent", "child"],
+      user_role: ["parent", "child", "doctor"],
     },
   },
 } as const

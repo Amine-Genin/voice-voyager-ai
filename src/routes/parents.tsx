@@ -8,6 +8,7 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { listMyChildren, linkChildByCode } from "@/lib/parent.functions";
+import { linkChildToDoctorByEmail } from "@/lib/parent.functions";
 import { listChildSessions } from "@/lib/sessions.functions";
 import { supabase } from "@/integrations/supabase/client";
 import mascot from "@/assets/mascot.png";
@@ -35,6 +36,8 @@ function ParentsDashboard() {
 
   const [code, setCode] = useState("");
   const [linkErr, setLinkErr] = useState<string | null>(null);
+  const [docEmail, setDocEmail] = useState("");
+  const [docErr, setDocErr] = useState<string | null>(null);
   const [activeChildId, setActiveChildId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -92,6 +95,19 @@ function ParentsDashboard() {
     }
   };
 
+  const submitDoctor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setDocErr(null);
+    if (!activeChildId) return setDocErr("Sélectionnez un enfant.");
+    try {
+      await linkChildToDoctorByEmail({ data: { child_id: activeChildId, doctor_email: docEmail } });
+      setDocEmail("");
+      childrenQ.refetch();
+    } catch (e) {
+      setDocErr(e instanceof Error ? e.message : "Erreur");
+    }
+  };
+
   const logout = async () => {
     await supabase.auth.signOut();
     nav({ to: "/" });
@@ -139,16 +155,35 @@ function ParentsDashboard() {
           {linkErr && <p className="mt-2 text-sm text-destructive">{linkErr}</p>}
         </section>
 
+        <section className="rounded-3xl bg-background p-6 shadow-soft">
+          <h2 className="font-bold text-lg flex items-center gap-2"><KeyRound className="h-5 w-5"/> Rattacher un·e thérapeute</h2>
+          <p className="text-sm text-muted-foreground mt-1">Entrez l'email du thérapeute pour rattacher l'enfant sélectionné.</p>
+          <form onSubmit={submitDoctor} className="mt-4 flex gap-2 max-w-sm">
+            <input value={docEmail} onChange={(e) => setDocEmail(e.target.value)} placeholder="therapeute@example.com"
+              className="flex-1 rounded-xl border border-border px-4 py-3 outline-none focus:ring-2 focus:ring-ring" />
+            <button disabled={!docEmail || !activeChildId} className="rounded-xl bg-primary text-primary-foreground px-5 py-3 font-semibold disabled:opacity-50">Rattacher</button>
+          </form>
+          {docErr && <p className="mt-2 text-sm text-destructive">{docErr}</p>}
+        </section>
+
         {childrenQ.data && childrenQ.data.length > 0 ? (
           <>
             <div className="flex flex-wrap gap-2">
               {childrenQ.data.map((c) => (
-                <button key={c.id} onClick={() => setActiveChildId(c.id)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                    activeChildId === c.id ? "bg-primary text-primary-foreground shadow-soft" : "bg-background hover:bg-muted"
-                  }`}>
-                  {c.display_name ?? "Enfant"} · {c.stars} ⭐
-                </button>
+                <div key={c.id} className="inline-flex items-center gap-2">
+                  <button onClick={() => setActiveChildId(c.id)}
+                    className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                      activeChildId === c.id ? "bg-primary text-primary-foreground shadow-soft" : "bg-background hover:bg-muted"
+                    }`}>
+                    <div className="flex items-center gap-2">
+                      <span>{c.display_name ?? "Enfant"} · {c.stars} ⭐</span>
+                      {c.doctor?.display_name && (
+                        <span className="text-xs text-muted-foreground ml-2">Thérapeute: {c.doctor.display_name}</span>
+                      )}
+                    </div>
+                  </button>
+                  <Link to={`/parents/child/${c.id}`} className="text-xs text-primary underline">Voir comme enfant</Link>
+                </div>
               ))}
             </div>
 

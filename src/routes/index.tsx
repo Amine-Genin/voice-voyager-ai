@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Baby, Users, Heart } from "lucide-react";
+import { Baby, Users, Heart, Stethoscope } from "lucide-react";
 import mascot from "@/assets/mascot.png";
 
 export const Route = createFileRoute("/")({
@@ -26,7 +26,7 @@ function Welcome() {
           </p>
         </div>
 
-        <div className="mt-12 grid sm:grid-cols-2 gap-5">
+        <div className="mt-12 grid md:grid-cols-3 gap-5">
           <Link
             to="/enfant"
             className="group rounded-3xl bg-background p-8 shadow-soft hover:shadow-pop hover:-translate-y-1 transition-all"
@@ -53,6 +53,20 @@ function Welcome() {
               Suivez les progrès de votre enfant, ses scores et ses sessions.
             </p>
             <span className="mt-5 inline-block font-semibold text-secondary-foreground">Connexion →</span>
+          </Link>
+
+          <Link
+            to="/doctor-auth"
+            className="group rounded-3xl bg-background p-8 shadow-soft hover:shadow-pop hover:-translate-y-1 transition-all"
+          >
+            <div className="rounded-2xl bg-sky-100 p-4 inline-block group-hover:scale-110 transition-transform">
+              <Stethoscope className="h-10 w-10" />
+            </div>
+            <h2 className="mt-5 text-2xl font-bold">Espace thérapeute</h2>
+            <p className="mt-2 text-foreground/70">
+              Suivez les enfants, leur progression, alertes 2 mois et rapports PDF de séances.
+            </p>
+            <span className="mt-5 inline-block font-semibold text-sky-700">Connexion →</span>
           </Link>
         </div>
 

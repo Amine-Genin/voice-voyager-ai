@@ -27,6 +27,7 @@ function Enfant() {
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [diagnosticResults, setDiagnosticResults] = useState<any>(null);
+  const [doctorName, setDoctorName] = useState<string | null>(null);
   const { data: profile, refetch } = useProfile();
 
   useEffect(() => {
@@ -48,6 +49,18 @@ function Enfant() {
   useEffect(() => {
     if (profile && !profile.display_name) {
       setEditing(true);
+    }
+    if (profile && profile.doctor_id) {
+      (async () => {
+        try {
+          const { data } = await supabase.from("profiles").select("display_name").eq("id", profile.doctor_id).maybeSingle();
+          setDoctorName(data?.display_name ?? null);
+        } catch (e) {
+          console.error("Failed to load doctor name", e);
+        }
+      })();
+    } else {
+      setDoctorName(null);
     }
   }, [profile]);
 
@@ -90,6 +103,11 @@ function Enfant() {
             {profile?.child_code && (
               <span className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-xs font-mono font-semibold">
                 <KeyRound className="h-3 w-3" /> {profile.child_code}
+              </span>
+            )}
+            {doctorName && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-xs font-medium ml-2">
+                Thérapeute: {doctorName}
               </span>
             )}
             <button onClick={logout} className="rounded-xl p-2 hover:bg-muted" title="Quitter">

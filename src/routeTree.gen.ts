@@ -17,11 +17,15 @@ import { Route as MonProfilRouteImport } from './routes/mon-profil'
 import { Route as JouerRouteImport } from './routes/jouer'
 import { Route as EnfantRouteImport } from './routes/enfant'
 import { Route as DuelRouteImport } from './routes/duel'
+import { Route as DoctorAuthRouteImport } from './routes/doctor-auth'
+import { Route as DoctorRouteImport } from './routes/doctor'
 import { Route as DiagnosticRouteImport } from './routes/diagnostic'
 import { Route as CompagnonRouteImport } from './routes/compagnon'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ParentsAuthRouteImport } from './routes/parents.auth'
 import { Route as MatchRoomIdRouteImport } from './routes/match.$roomId'
+import { Route as EnfantAuthRouteImport } from './routes/enfant.auth'
+import { Route as ParentsChildChildIdRouteImport } from './routes/parents.child.$childId'
 
 const SortilegesRoute = SortilegesRouteImport.update({
   id: '/sortileges',
@@ -63,6 +67,16 @@ const DuelRoute = DuelRouteImport.update({
   path: '/duel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DoctorAuthRoute = DoctorAuthRouteImport.update({
+  id: '/doctor-auth',
+  path: '/doctor-auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DoctorRoute = DoctorRouteImport.update({
+  id: '/doctor',
+  path: '/doctor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiagnosticRoute = DiagnosticRouteImport.update({
   id: '/diagnostic',
   path: '/diagnostic',
@@ -88,52 +102,74 @@ const MatchRoomIdRoute = MatchRoomIdRouteImport.update({
   path: '/match/$roomId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnfantAuthRoute = EnfantAuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => EnfantRoute,
+} as any)
+const ParentsChildChildIdRoute = ParentsChildChildIdRouteImport.update({
+  id: '/child/$childId',
+  path: '/child/$childId',
+  getParentRoute: () => ParentsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
   '/diagnostic': typeof DiagnosticRoute
+  '/doctor': typeof DoctorRoute
+  '/doctor-auth': typeof DoctorAuthRoute
   '/duel': typeof DuelRoute
-  '/enfant': typeof EnfantRoute
+  '/enfant': typeof EnfantRouteWithChildren
   '/jouer': typeof JouerRoute
   '/mon-profil': typeof MonProfilRoute
   '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sortileges': typeof SortilegesRoute
+  '/enfant/auth': typeof EnfantAuthRoute
   '/match/$roomId': typeof MatchRoomIdRoute
   '/parents/auth': typeof ParentsAuthRoute
+  '/parents/child/$childId': typeof ParentsChildChildIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
   '/diagnostic': typeof DiagnosticRoute
+  '/doctor': typeof DoctorRoute
+  '/doctor-auth': typeof DoctorAuthRoute
   '/duel': typeof DuelRoute
-  '/enfant': typeof EnfantRoute
+  '/enfant': typeof EnfantRouteWithChildren
   '/jouer': typeof JouerRoute
   '/mon-profil': typeof MonProfilRoute
   '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sortileges': typeof SortilegesRoute
+  '/enfant/auth': typeof EnfantAuthRoute
   '/match/$roomId': typeof MatchRoomIdRoute
   '/parents/auth': typeof ParentsAuthRoute
+  '/parents/child/$childId': typeof ParentsChildChildIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/compagnon': typeof CompagnonRoute
   '/diagnostic': typeof DiagnosticRoute
+  '/doctor': typeof DoctorRoute
+  '/doctor-auth': typeof DoctorAuthRoute
   '/duel': typeof DuelRoute
-  '/enfant': typeof EnfantRoute
+  '/enfant': typeof EnfantRouteWithChildren
   '/jouer': typeof JouerRoute
   '/mon-profil': typeof MonProfilRoute
   '/parents': typeof ParentsRouteWithChildren
   '/respiration': typeof RespirationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sortileges': typeof SortilegesRoute
+  '/enfant/auth': typeof EnfantAuthRoute
   '/match/$roomId': typeof MatchRoomIdRoute
   '/parents/auth': typeof ParentsAuthRoute
+  '/parents/child/$childId': typeof ParentsChildChildIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,6 +177,8 @@ export interface FileRouteTypes {
     | '/'
     | '/compagnon'
     | '/diagnostic'
+    | '/doctor'
+    | '/doctor-auth'
     | '/duel'
     | '/enfant'
     | '/jouer'
@@ -149,13 +187,17 @@ export interface FileRouteTypes {
     | '/respiration'
     | '/sitemap.xml'
     | '/sortileges'
+    | '/enfant/auth'
     | '/match/$roomId'
     | '/parents/auth'
+    | '/parents/child/$childId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/compagnon'
     | '/diagnostic'
+    | '/doctor'
+    | '/doctor-auth'
     | '/duel'
     | '/enfant'
     | '/jouer'
@@ -164,13 +206,17 @@ export interface FileRouteTypes {
     | '/respiration'
     | '/sitemap.xml'
     | '/sortileges'
+    | '/enfant/auth'
     | '/match/$roomId'
     | '/parents/auth'
+    | '/parents/child/$childId'
   id:
     | '__root__'
     | '/'
     | '/compagnon'
     | '/diagnostic'
+    | '/doctor'
+    | '/doctor-auth'
     | '/duel'
     | '/enfant'
     | '/jouer'
@@ -179,16 +225,20 @@ export interface FileRouteTypes {
     | '/respiration'
     | '/sitemap.xml'
     | '/sortileges'
+    | '/enfant/auth'
     | '/match/$roomId'
     | '/parents/auth'
+    | '/parents/child/$childId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CompagnonRoute: typeof CompagnonRoute
   DiagnosticRoute: typeof DiagnosticRoute
+  DoctorRoute: typeof DoctorRoute
+  DoctorAuthRoute: typeof DoctorAuthRoute
   DuelRoute: typeof DuelRoute
-  EnfantRoute: typeof EnfantRoute
+  EnfantRoute: typeof EnfantRouteWithChildren
   JouerRoute: typeof JouerRoute
   MonProfilRoute: typeof MonProfilRoute
   ParentsRoute: typeof ParentsRouteWithChildren
@@ -256,6 +306,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DuelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/doctor-auth': {
+      id: '/doctor-auth'
+      path: '/doctor-auth'
+      fullPath: '/doctor-auth'
+      preLoaderRoute: typeof DoctorAuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doctor': {
+      id: '/doctor'
+      path: '/doctor'
+      fullPath: '/doctor'
+      preLoaderRoute: typeof DoctorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/diagnostic': {
       id: '/diagnostic'
       path: '/diagnostic'
@@ -291,15 +355,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MatchRoomIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/enfant/auth': {
+      id: '/enfant/auth'
+      path: '/auth'
+      fullPath: '/enfant/auth'
+      preLoaderRoute: typeof EnfantAuthRouteImport
+      parentRoute: typeof EnfantRoute
+    }
+    '/parents/child/$childId': {
+      id: '/parents/child/$childId'
+      path: '/child/$childId'
+      fullPath: '/parents/child/$childId'
+      preLoaderRoute: typeof ParentsChildChildIdRouteImport
+      parentRoute: typeof ParentsRoute
+    }
   }
 }
 
+interface EnfantRouteChildren {
+  EnfantAuthRoute: typeof EnfantAuthRoute
+}
+
+const EnfantRouteChildren: EnfantRouteChildren = {
+  EnfantAuthRoute: EnfantAuthRoute,
+}
+
+const EnfantRouteWithChildren =
+  EnfantRoute._addFileChildren(EnfantRouteChildren)
+
 interface ParentsRouteChildren {
   ParentsAuthRoute: typeof ParentsAuthRoute
+  ParentsChildChildIdRoute: typeof ParentsChildChildIdRoute
 }
 
 const ParentsRouteChildren: ParentsRouteChildren = {
   ParentsAuthRoute: ParentsAuthRoute,
+  ParentsChildChildIdRoute: ParentsChildChildIdRoute,
 }
 
 const ParentsRouteWithChildren =
@@ -309,8 +400,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CompagnonRoute: CompagnonRoute,
   DiagnosticRoute: DiagnosticRoute,
+  DoctorRoute: DoctorRoute,
+  DoctorAuthRoute: DoctorAuthRoute,
   DuelRoute: DuelRoute,
-  EnfantRoute: EnfantRoute,
+  EnfantRoute: EnfantRouteWithChildren,
   JouerRoute: JouerRoute,
   MonProfilRoute: MonProfilRoute,
   ParentsRoute: ParentsRouteWithChildren,

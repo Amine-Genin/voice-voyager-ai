@@ -295,7 +295,7 @@ INSERT INTO public.exercises (title, description, category, difficulty, target_i
     'Exercice ciblé pour améliorer la prononciation du son /r/',
     'pronunciation',
     'easy',
-    ARRAY['rhotacism'],
+    ARRAY['rhotacism']::speech_issue[],
     'Écoutez le son R et répétez-le. Commencez lentement, puis accélérez progressivement.',
     '{"sentences": ["ra", "re", "ri", "ro", "ru", "rat", "riche", "rose", "ruche"], "tips": "Gardez votre langue légèrement en arrière du palais"}'::jsonb,
     120
@@ -305,7 +305,7 @@ INSERT INTO public.exercises (title, description, category, difficulty, target_i
     'Exercice pour les sons sibilants /s/ et /z/',
     'pronunciation',
     'easy',
-    ARRAY['sigmatism'],
+    ARRAY['sigmatism']::speech_issue[],
     'Répétez les mots contenant les sons S et Z. Écoutez bien la différence.',
     '{"sentences": ["sac", "sou", "zèbre", "zoo", "soleil", "sa", "si", "su"], "tips": "Positionnez votre langue entre vos dents"}'::jsonb,
     120
@@ -315,7 +315,7 @@ INSERT INTO public.exercises (title, description, category, difficulty, target_i
     'Exercice de prononciation syllabe par syllabe',
     'syllable_isolation',
     'easy',
-    ARRAY['articulation_weak'],
+    ARRAY['articulation_weak']::speech_issue[],
     'Écoutez chaque syllabe et répétez-la isolément, puis avec d''autres.',
     '{"sentences": ["ma-ma", "pa-pa", "ta-ta", "ba-ba", "da-da", "ca-ca"], "tips": "Articulez clairement chaque syllabe"}'::jsonb,
     90
@@ -325,7 +325,7 @@ INSERT INTO public.exercises (title, description, category, difficulty, target_i
     'Technique de respiration pour améliorer la fluidité',
     'breathing',
     'easy',
-    ARRAY['stuttering', 'speech_rate_fast'],
+    ARRAY['stuttering', 'speech_rate_fast']::speech_issue[],
     'Inspirez lentement par le nez, retenez votre souffle 3 secondes, puis expirez lentement par la bouche.',
     '{"instructions": "Répétez 10 fois", "tips": "Concentrez-vous sur le rythme régulier"}'::jsonb,
     180
@@ -335,7 +335,7 @@ INSERT INTO public.exercises (title, description, category, difficulty, target_i
     'Exercice avec des virelangues pour améliorer la fluidité',
     'tongue_twister',
     'medium',
-    ARRAY['articulation_weak', 'clarity_low'],
+    ARRAY['articulation_weak', 'clarity_low']::speech_issue[],
     'Commencez lentement et accélérez progressivement. Répétez chaque virelangue 5 fois.',
     '{"sentences": ["Un chasseur sachant chasser sans son chien", "Les chaussettes de l''archi-duc", "Trois tortues trotteuses"], "tips": "Ne sacrifiez pas la clarté pour la vitesse"}'::jsonb,
     150
@@ -345,7 +345,7 @@ INSERT INTO public.exercises (title, description, category, difficulty, target_i
     'Exercice pour améliorer la fluidité générale de la parole',
     'fluency_training',
     'hard',
-    ARRAY['stuttering', 'clarity_low'],
+    ARRAY['stuttering', 'clarity_low']::speech_issue[],
     'Lisez le texte à voix haute en essayant de maintenir un rythme régulier et naturel.',
     '{"sentences": ["Bonjour, comment allez-vous?", "J''aimerais beaucoup vous rencontrer.", "C''est une belle journée aujourd''hui."], "tips": "Gardez un débit constant et naturel"}'::jsonb,
     120

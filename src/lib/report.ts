@@ -201,3 +201,77 @@ export function generateChildReport(opts: {
   const safe = childName.replace(/[^a-z0-9-_]+/gi, "_") || "enfant";
   doc.save(`parlami-rapport-${safe}-${new Date().toISOString().slice(0, 10)}.pdf`);
 }
+
+export function generateSessionReport(opts: {
+  childName: string;
+  doctorName: string;
+  session: Session;
+}) {
+  const { childName, doctorName, session } = opts;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const W = doc.internal.pageSize.getWidth();
+  const today = new Date().toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+
+  doc.setFillColor(224, 242, 254);
+  doc.rect(0, 0, W, 28, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(19);
+  doc.text("Parlami — Rapport de séance", 14, 14);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text(`Docteur: ${doctorName}    •    Date d'édition: ${today}`, 14, 22);
+
+  autoTable(doc, {
+    startY: 38,
+    head: [["Champ", "Valeur"]],
+    body: [
+      ["Enfant", childName],
+      ["Type de séance", TYPE_LABEL[session.type] ?? session.type],
+      ["Score", `${session.score}/100`],
+      ["Durée", `${Math.round(session.duration_sec / 60)} min (${session.duration_sec} sec)`],
+      [
+        "Date de la séance",
+        new Date(session.created_at).toLocaleString("fr-FR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      ],
+    ],
+    theme: "grid",
+    headStyles: { fillColor: [147, 197, 253], textColor: 30 },
+    styles: { fontSize: 10, cellPadding: 2.5 },
+    margin: { left: 14, right: 14 },
+  });
+
+  const afterTableY = (doc as any).lastAutoTable.finalY + 10;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.text("Observation de séance", 14, afterTableY);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+
+  const detail = session.detail?.trim() || "Aucun détail saisi pour cette séance.";
+  const wrapped = doc.splitTextToSize(detail, W - 28);
+  doc.text(wrapped, 14, afterTableY + 7);
+
+  const pageCount = doc.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8);
+    doc.setTextColor(130);
+    doc.text(`Parlami · Rapport de séance · Page ${i}/${pageCount}`, W / 2, 290, {
+      align: "center",
+    });
+  }
+
+  const safeChild = childName.replace(/[^a-z0-9-_]+/gi, "_") || "enfant";
+  const safeType = (TYPE_LABEL[session.type] ?? session.type).replace(/[^a-z0-9-_]+/gi, "_");
+  doc.save(`parlami-seance-${safeChild}-${safeType}-${new Date().toISOString().slice(0, 10)}.pdf`);
+}

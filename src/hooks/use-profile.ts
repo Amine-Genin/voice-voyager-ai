@@ -4,10 +4,11 @@ import { useAuth } from "./use-auth";
 
 export type Profile = {
   id: string;
-  role: "parent" | "child";
+  role: "parent" | "child" | "doctor";
   display_name: string | null;
   child_code: string | null;
   parent_id: string | null;
+  doctor_id?: string | null;
   stars: number;
 };
 
@@ -19,7 +20,7 @@ export function useProfile() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, role, display_name, child_code, parent_id, stars")
+        .select("id, role, display_name, child_code, parent_id, doctor_id, stars")
         .eq("id", user!.id)
         .single();
       if (error) throw error;

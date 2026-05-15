@@ -1,0 +1,19 @@
+# Todo List — Auth & Relations
+
+## 👨‍👩‍👦 Parent Authentication
+- [ ] Create parent registration form (name, email, password)
+- [ ] Hash password securely (bcrypt)
+- [ ] Parent login with JWT token
+- [ ] Protect parent routes with middleware
+
+## 👦 Child (Enfant) Authentication
+- [ ] Create child profile form (name, age, parent linked)
+- [ ] Child login with simple PIN or code
+- [ ] Link child account to parent on creation
+
+## 🩺 Child ↔ Therapist Relation
+- [ ] Generate unique code reference per child
+- [ ] Doctor enters code to link to child's profile
+- [ ] Therapist dashboard — view all linked children
+- [ ] Therapist can follow child progress & notes
+- [ ] Parent can see which therapist is linked
