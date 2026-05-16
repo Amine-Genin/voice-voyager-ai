@@ -5,47 +5,46 @@ import { useQuery } from "@tanstack/react-query";
 import { listMyChildren } from "@/lib/parent.functions";
 import { listChildSessions } from "@/lib/sessions.functions";
 import mascot from "@/assets/mascot.png";
-import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 export const Route = createFileRoute("/parents/child/$childId")({
   head: () => ({ meta: [{ title: "Parlami — Vue enfant (aperçu parent)" }] }),
   component: ParentsChildPreview,
 });
 
-function ParentsChildPreview({ params }: { params: { childId: string } }) {
+function ParentsChildPreview() {
+  const { childId } = Route.useParams();
   const nav = useNavigate();
   const fetchChildren = useServerFn(listMyChildren);
   const fetchSessions = useServerFn(listChildSessions);
-  const [child, setChild] = useState<any>(null);
+  const [childData, setChildData] = useState<any>(null);
   const [sessions, setSessions] = useState<any[]>([]);
 
   const childrenQ = useQuery({ queryKey: ["children-preview"], queryFn: () => fetchChildren() });
 
   useEffect(() => {
     if (childrenQ.data) {
-      const found = childrenQ.data.find((c: any) => c.id === params.childId);
+      const found = childrenQ.data.find((c: any) => c.id === childId);
       if (!found) {
         nav({ to: "/parents" });
         return;
       }
-      setChild(found);
+      setChildData(found);
       (async () => {
         try {
-          const rows = await fetchSessions({ data: { child_id: params.childId } });
+          const rows = await fetchSessions({ data: { child_id: childId } });
           setSessions(rows ?? []);
         } catch (e) {
           console.error(e);
         }
       })();
     }
-  }, [childrenQ.data, params.childId]);
+  }, [childrenQ.data, childId]);
 
-  if (!child) return <div className="min-h-screen flex items-center justify-center"><img src={mascot} alt="" className="h-16 w-16 animate-float"/></div>;
+  if (!childData) return <div className="min-h-screen flex items-center justify-center"><img src={mascot} alt="" className="h-16 w-16 animate-float"/></div>;
 
   const totalSessions = sessions.length;
   const avgScore = sessions.length ? Math.round(sessions.reduce((s, x) => s + x.score, 0) / sessions.length) : 0;
-
-  const last7 = Array.from({ length: 7 }).map((_, i) => ({ day: i.toString(), count: 0 }));
+  const doctorName = Array.isArray(childData.doctor) ? childData.doctor[0]?.display_name : (childData.doctor as any)?.display_name;
 
   return (
     <div className="min-h-screen">
@@ -60,7 +59,7 @@ function ParentsChildPreview({ params }: { params: { childId: string } }) {
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <section className="rounded-3xl bg-background p-6 shadow-soft mb-6">
-          <h2 className="font-bold text-lg">Aperçu — {child.display_name}</h2>
+          <h2 className="font-bold text-lg">Aperçu — {childData.display_name}</h2>
           <p className="text-sm text-muted-foreground">Vue en lecture seule du tableau enfant (accessible aux parents).</p>
         </section>
 
@@ -75,7 +74,7 @@ function ParentsChildPreview({ params }: { params: { childId: string } }) {
           </div>
           <div className="rounded-3xl bg-background p-6 shadow-soft">
             <p className="text-sm text-muted-foreground">Thérapeute</p>
-            <p className="text-3xl font-bold mt-2">{child.doctor?.display_name ?? '—'}</p>
+            <p className="text-3xl font-bold mt-2">{doctorName ?? "—"}</p>
           </div>
         </section>
 

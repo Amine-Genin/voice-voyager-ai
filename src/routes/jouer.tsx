@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { Mic, Volume2, Star, RefreshCw, Check, X } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
 import { isSpeechSupported, listenOnce, similarity, speak } from "@/lib/speech";
-import { addSession, getStars } from "@/lib/progress";
+import { useServerFn } from "@tanstack/react-start";
+import { recordSession } from "@/lib/sessions.functions";
 import mascot from "@/assets/mascot.png";
 
 export const Route = createFileRoute("/jouer")({
@@ -30,6 +31,7 @@ function pick(level: Level) {
 }
 
 function JouerPage() {
+  const record = useServerFn(recordSession);
   const [level, setLevel] = useState<Level>("facile");
   const [word, setWord] = useState(WORDS.facile[0]);
   const [listening, setListening] = useState(false);
@@ -42,7 +44,6 @@ function JouerPage() {
 
   useEffect(() => {
     setSupported(isSpeechSupported());
-    setStars(getStars());
   }, []);
 
   useEffect(() => {
@@ -65,13 +66,12 @@ function JouerPage() {
       const sim = similarity(r.transcript, word);
       const score = Math.round(sim * 100);
       setResult({ transcript: r.transcript, score });
-      addSession({
+      record({ data: {
         type: "prononciation",
         score,
-        durationSec: 4,
+        duration_sec: 4,
         detail: `${word} → "${r.transcript}"`,
-      });
-      setStars(getStars());
+      }}).then((res) => setStars((s) => s + (res?.starsEarned ?? 0))).catch(() => {});
     } catch (e) {
       setResult({
         transcript: e instanceof Error ? e.message : "Erreur",

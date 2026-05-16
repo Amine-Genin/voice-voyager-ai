@@ -43,7 +43,7 @@ type DoctorSession = {
 function DoctorDashboard() {
   const nav = useNavigate();
   const { user, loading } = useAuth();
-  const { data: profile } = useProfile();
+  const { data: profile, isLoading: profileLoading } = useProfile();
 
   const fetchPatients = useServerFn(listMyPatientsWithProgress);
   const fetchNotifications = useServerFn(listDoctorNotifications);
@@ -61,10 +61,11 @@ function DoctorDashboard() {
   }, [loading, user, nav]);
 
   useEffect(() => {
-    if (!loading && user && profile && profile.role !== "doctor") {
+    // Only redirect if profile is fully loaded and role is confirmed not doctor
+    if (!loading && !profileLoading && user && profile && profile.role !== "doctor") {
       nav({ to: "/doctor-auth" });
     }
-  }, [loading, user, profile, nav]);
+  }, [loading, profileLoading, user, profile, nav]);
 
   const patientsQ = useQuery({
     queryKey: ["doctor-patients", user?.id],
@@ -122,7 +123,7 @@ function DoctorDashboard() {
     }
   };
 
-  if (loading || !user || !profile) {
+  if (loading || profileLoading || !user || !profile) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <img src={mascot} alt="" className="h-16 w-16 animate-float" />

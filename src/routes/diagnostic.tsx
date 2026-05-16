@@ -33,10 +33,11 @@ interface DiagnosticResult {
 
 function DiagnosticPage() {
   const nav = useNavigate();
+  const { data: profile } = useProfile();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [results, setResults] = useState<DiagnosticResult[]>([]);
   const [isListening, setIsListening] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [results_display, setResultsDisplay] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
 
@@ -164,9 +165,26 @@ function DiagnosticPage() {
     };
   };
 
-  const handleContinue = () => {
-    // Store diagnostic results in localStorage for the enfant page to use
+  const handleContinue = async () => {
     const assessment = getOverallAssessment();
+    if (profile?.id) {
+      setIsSaving(true);
+      try {
+        await analyzeDiagnostic({
+          userId: profile.id,
+          testResults: results.map((r) => ({
+            sentence: r.sentence,
+            spokenText: r.spokenText,
+            similarity: r.similarity,
+            duration: r.duration,
+          })),
+        });
+      } catch (e) {
+        console.error("Diagnostic save error", e);
+      } finally {
+        setIsSaving(false);
+      }
+    }
     localStorage.setItem("diagnosticResults", JSON.stringify({
       results,
       assessment,
@@ -229,8 +247,8 @@ function DiagnosticPage() {
             ))}
           </div>
 
-          <Button onClick={handleContinue} className="w-full">
-            Aller à l'espace enfant
+          <Button onClick={handleContinue} className="w-full" disabled={isSaving}>
+            {isSaving ? <><Loader className="h-4 w-4 animate-spin mr-2" />Sauvegarde…</> : "Aller à l'espace enfant"}
           </Button>
         </Card>
       </div>

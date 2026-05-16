@@ -57,6 +57,7 @@ The dev server will print the URL (for example `http://localhost:5173` or anothe
 The `.env` file is pre-configured with Supabase credentials:
 - `VITE_SUPABASE_URL` - Supabase project URL
 - `VITE_SUPABASE_PUBLISHABLE_KEY` - Public API key for authentication
+- `GOOGLE_GEMINI_API_KEY` - Gemini API key used by Foxychat
 
 ## Available Scripts
 

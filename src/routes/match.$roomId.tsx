@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Mic, Volume2, Trophy, Heart, Home, Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth, ensureChildSession } from "@/hooks/use-auth";
+import { useAuth } from "@/hooks/use-auth";
 import { isSpeechSupported, listenOnce, similarity, speak } from "@/lib/speech";
 import { submitWord, castSpell, leaveMatch } from "@/lib/match.functions";
 import { recordSession } from "@/lib/sessions.functions";
@@ -50,7 +50,7 @@ function MatchPage() {
   const [error, setError] = useState<string | null>(null);
 
   // Ensure session exists
-  useEffect(() => { ensureChildSession().catch(() => {}); }, []);
+  useEffect(() => { }, []);
 
   // Initial load + realtime
   useEffect(() => {

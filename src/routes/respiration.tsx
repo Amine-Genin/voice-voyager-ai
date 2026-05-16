@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Play, Pause, RefreshCw } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
-import { addSession } from "@/lib/progress";
+import { recordSession } from "@/lib/sessions.functions";
 
 export const Route = createFileRoute("/respiration")({
   component: RespirationPage,
@@ -16,47 +17,51 @@ const SEQUENCE: { phase: Phase; sec: number; label: string }[] = [
 ];
 
 function RespirationPage() {
+  const record = useServerFn(recordSession);
   const [running, setRunning] = useState(false);
   const [step, setStep] = useState(0);
   const [count, setCount] = useState(SEQUENCE[0].sec);
   const [cycles, setCycles] = useState(0);
   const startedAt = useRef<number>(0);
 
-  useEffect(() => {
-    if (!running) return;
-    const t = setInterval(() => {
-      setCount((c) => {
-        if (c > 1) return c - 1;
-        setStep((s) => {
-          const next = (s + 1) % SEQUENCE.length;
-          if (next === 0) setCycles((x) => x + 1);
-          setCount(SEQUENCE[next].sec);
-          return next;
-        });
-        return SEQUENCE[(step + 1) % SEQUENCE.length].sec;
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const tick = () => {
+    setCount((c) => {
+      if (c > 1) return c - 1;
+      setStep((s) => {
+        const next = (s + 1) % SEQUENCE.length;
+        if (next === 0) setCycles((x) => x + 1);
+        setCount(SEQUENCE[next].sec);
+        return next;
       });
-    }, 1000);
-    return () => clearInterval(t);
-  }, [running, step]);
+      return c;
+    });
+  };
 
   const start = () => {
     setRunning(true);
     startedAt.current = Date.now();
+    timerRef.current = setInterval(tick, 1000);
   };
-  const stop = () => {
+
+  const stop = (currentCycles: number) => {
     setRunning(false);
-    if (cycles > 0) {
+    if (timerRef.current) clearInterval(timerRef.current);
+    if (currentCycles > 0) {
       const dur = Math.round((Date.now() - startedAt.current) / 1000);
-      addSession({
+      record({ data: {
         type: "respiration",
-        score: Math.min(100, cycles * 20),
-        durationSec: dur,
-        detail: `${cycles} cycles`,
-      });
+        score: Math.min(100, currentCycles * 20),
+        duration_sec: Math.max(1, dur),
+        detail: `${currentCycles} cycles`,
+      }}).catch(() => {});
     }
   };
+
   const reset = () => {
     setRunning(false);
+    if (timerRef.current) clearInterval(timerRef.current);
     setStep(0);
     setCount(SEQUENCE[0].sec);
     setCycles(0);
@@ -119,7 +124,7 @@ function RespirationPage() {
               </button>
             ) : (
               <button
-                onClick={stop}
+                onClick={() => stop(cycles)}
                 className="inline-flex items-center gap-2 rounded-full bg-background px-6 py-3 font-semibold shadow-soft"
               >
                 <Pause className="h-5 w-5" /> Pause

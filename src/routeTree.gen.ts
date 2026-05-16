@@ -15,6 +15,7 @@ import { Route as RespirationRouteImport } from './routes/respiration'
 import { Route as ParentsRouteImport } from './routes/parents'
 import { Route as MonProfilRouteImport } from './routes/mon-profil'
 import { Route as JouerRouteImport } from './routes/jouer'
+import { Route as FoxychatRouteImport } from './routes/foxychat'
 import { Route as EnfantRouteImport } from './routes/enfant'
 import { Route as DuelRouteImport } from './routes/duel'
 import { Route as DoctorAuthRouteImport } from './routes/doctor-auth'
@@ -55,6 +56,11 @@ const MonProfilRoute = MonProfilRouteImport.update({
 const JouerRoute = JouerRouteImport.update({
   id: '/jouer',
   path: '/jouer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FoxychatRoute = FoxychatRouteImport.update({
+  id: '/foxychat',
+  path: '/foxychat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnfantRoute = EnfantRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/doctor-auth': typeof DoctorAuthRoute
   '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRouteWithChildren
+  '/foxychat': typeof FoxychatRoute
   '/jouer': typeof JouerRoute
   '/mon-profil': typeof MonProfilRoute
   '/parents': typeof ParentsRouteWithChildren
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/doctor-auth': typeof DoctorAuthRoute
   '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRouteWithChildren
+  '/foxychat': typeof FoxychatRoute
   '/jouer': typeof JouerRoute
   '/mon-profil': typeof MonProfilRoute
   '/parents': typeof ParentsRouteWithChildren
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/doctor-auth': typeof DoctorAuthRoute
   '/duel': typeof DuelRoute
   '/enfant': typeof EnfantRouteWithChildren
+  '/foxychat': typeof FoxychatRoute
   '/jouer': typeof JouerRoute
   '/mon-profil': typeof MonProfilRoute
   '/parents': typeof ParentsRouteWithChildren
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/doctor-auth'
     | '/duel'
     | '/enfant'
+    | '/foxychat'
     | '/jouer'
     | '/mon-profil'
     | '/parents'
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/doctor-auth'
     | '/duel'
     | '/enfant'
+    | '/foxychat'
     | '/jouer'
     | '/mon-profil'
     | '/parents'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/doctor-auth'
     | '/duel'
     | '/enfant'
+    | '/foxychat'
     | '/jouer'
     | '/mon-profil'
     | '/parents'
@@ -239,6 +251,7 @@ export interface RootRouteChildren {
   DoctorAuthRoute: typeof DoctorAuthRoute
   DuelRoute: typeof DuelRoute
   EnfantRoute: typeof EnfantRouteWithChildren
+  FoxychatRoute: typeof FoxychatRoute
   JouerRoute: typeof JouerRoute
   MonProfilRoute: typeof MonProfilRoute
   ParentsRoute: typeof ParentsRouteWithChildren
@@ -290,6 +303,13 @@ declare module '@tanstack/react-router' {
       path: '/jouer'
       fullPath: '/jouer'
       preLoaderRoute: typeof JouerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/foxychat': {
+      id: '/foxychat'
+      path: '/foxychat'
+      fullPath: '/foxychat'
+      preLoaderRoute: typeof FoxychatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/enfant': {
@@ -404,6 +424,7 @@ const rootRouteChildren: RootRouteChildren = {
   DoctorAuthRoute: DoctorAuthRoute,
   DuelRoute: DuelRoute,
   EnfantRoute: EnfantRouteWithChildren,
+  FoxychatRoute: FoxychatRoute,
   JouerRoute: JouerRoute,
   MonProfilRoute: MonProfilRoute,
   ParentsRoute: ParentsRouteWithChildren,

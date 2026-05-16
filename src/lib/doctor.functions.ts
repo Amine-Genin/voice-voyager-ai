@@ -59,7 +59,7 @@ export const linkPatientByCode = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (!child || child.role !== "child") throw new Error("Code enfant invalide.");
     if (child.doctor_id && child.doctor_id !== userId) {
-      throw new Error("Cet enfant est déjà rattaché à un autre médecin.");
+      throw new Error("Cet enfant est déjà suivi par un autre thérapeute. Un enfant ne peut avoir qu'un seul thérapeute.");
     }
 
     const { error: upErr } = await supabase

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -41,7 +41,7 @@ function ParentsDashboard() {
   const [activeChildId, setActiveChildId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && !user) nav({ to: "/parents/auth" });
+    if (!loading && !user && profile?.role === "doctor") nav({ to: "/parents/auth" });
   }, [loading, user, nav]);
 
   const childrenQ = useQuery({
@@ -113,8 +113,12 @@ function ParentsDashboard() {
     nav({ to: "/" });
   };
 
-  if (loading || !user) {
+  if (loading) {
     return <div className="min-h-screen flex items-center justify-center"><img src={mascot} alt="" className="h-16 w-16 animate-float"/></div>;
+  }
+
+  if (!user) {
+    return <Outlet />;
   }
 
   const activeChild = childrenQ.data?.find((c) => c.id === activeChildId);
@@ -177,12 +181,12 @@ function ParentsDashboard() {
                     }`}>
                     <div className="flex items-center gap-2">
                       <span>{c.display_name ?? "Enfant"} · {c.stars} ⭐</span>
-                      {c.doctor?.display_name && (
-                        <span className="text-xs text-muted-foreground ml-2">Thérapeute: {c.doctor.display_name}</span>
+                      {(Array.isArray(c.doctor) ? c.doctor[0]?.display_name : (c.doctor as any)?.display_name) && (
+                        <span className="text-xs text-muted-foreground ml-2">Thérapeute: {Array.isArray(c.doctor) ? c.doctor[0]?.display_name : (c.doctor as any)?.display_name}</span>
                       )}
                     </div>
                   </button>
-                  <Link to={`/parents/child/${c.id}`} className="text-xs text-primary underline">Voir comme enfant</Link>
+                  <Link to="/parents/child/$childId" params={{ childId: c.id }} className="text-xs text-primary underline">Voir comme enfant</Link>
                 </div>
               ))}
             </div>

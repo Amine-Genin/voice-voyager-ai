@@ -6,7 +6,7 @@ const items = [
   { to: "/enfant", label: "Accueil", icon: Home },
   { to: "/jouer", label: "Jouer", icon: Mic },
   { to: "/respiration", label: "Respirer", icon: Wind },
-  { to: "/compagnon", label: "Foxy", icon: Sparkles },
+  { to: "/foxychat", label: "Foxychat", icon: Sparkles },
   { to: "/duel", label: "Duel", icon: Swords },
   { to: "/sortileges", label: "Sorts", icon: Wand2 },
   { to: "/mon-profil", label: "Mon profil", icon: Home },

@@ -1,9 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Mic, Wind, Sparkles, Star, Swords, Wand2, LogOut, KeyRound, AlertCircle, RefreshCw, CheckCircle } from "lucide-react";
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { Mic, Wind, Sparkles, Star, Swords, Wand2, LogOut, KeyRound, AlertCircle, RefreshCw, CheckCircle, UserCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import hero from "@/assets/hero.jpg";
 import mascot from "@/assets/mascot.png";
-import { ensureChildSession } from "@/hooks/use-auth";
+import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -23,7 +23,7 @@ const activities: Array<{ to: string; icon: any; title: string; desc: string; bg
 
 function Enfant() {
   const nav = useNavigate();
-  const [ready, setReady] = useState(false);
+  const { user, loading } = useAuth();
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [diagnosticResults, setDiagnosticResults] = useState<any>(null);
@@ -31,33 +31,20 @@ function Enfant() {
   const { data: profile, refetch } = useProfile();
 
   useEffect(() => {
-    ensureChildSession().then(() => setReady(true)).catch(() => setReady(true));
-  }, []);
-
-  useEffect(() => {
-    // Load diagnostic results from localStorage
     const stored = localStorage.getItem("diagnosticResults");
     if (stored) {
-      try {
-        setDiagnosticResults(JSON.parse(stored));
-      } catch (e) {
-        console.error("Failed to parse diagnostic results", e);
-      }
+      try { setDiagnosticResults(JSON.parse(stored)); } catch {}
     }
   }, []);
 
   useEffect(() => {
-    if (profile && !profile.display_name) {
-      setEditing(true);
-    }
-    if (profile && profile.doctor_id) {
+    if (profile && !profile.display_name) setEditing(true);
+    if (profile?.doctor_id) {
       (async () => {
         try {
-          const { data } = await supabase.from("profiles").select("display_name").eq("id", profile.doctor_id).maybeSingle();
-          setDoctorName(data?.display_name ?? null);
-        } catch (e) {
-          console.error("Failed to load doctor name", e);
-        }
+          const { data } = await supabase.from("profiles").select("display_name").eq("id", profile.doctor_id!).maybeSingle();
+          setDoctorName((data as any)?.display_name ?? null);
+        } catch {}
       })();
     } else {
       setDoctorName(null);
@@ -67,7 +54,7 @@ function Enfant() {
   const saveName = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profile) return;
-    await supabase.from("profiles").update({ display_name: draftName.trim() }).eq("id", profile.id);
+    await supabase.from("profiles").update({ display_name: draftName.trim() } as any).eq("id", profile.id);
     await refetch();
     setEditing(false);
   };
@@ -77,12 +64,8 @@ function Enfant() {
     nav({ to: "/" });
   };
 
-  const clearDiagnosticResults = () => {
-    localStorage.removeItem("diagnosticResults");
-    setDiagnosticResults(null);
-  };
-
-  if (!ready) return <FullLoader />;
+  if (loading) return <FullLoader />;
+  if (!user) return <Outlet />;
 
   const stars = profile?.stars ?? 0;
   const level = Math.floor(stars / 10) + 1;
@@ -110,6 +93,9 @@ function Enfant() {
                 Thérapeute: {doctorName}
               </span>
             )}
+            <Link to="/mon-profil" className="rounded-xl p-2 hover:bg-muted" title="Mon profil">
+              <UserCircle className="h-5 w-5" />
+            </Link>
             <button onClick={logout} className="rounded-xl p-2 hover:bg-muted" title="Quitter">
               <LogOut className="h-4 w-4" />
             </button>

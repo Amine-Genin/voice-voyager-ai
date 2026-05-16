@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Swords, Users, Shuffle, Copy } from "lucide-react";
-import { ensureChildSession } from "@/hooks/use-auth";
 import { findOrCreateMatch, createMatch, joinByCode } from "@/lib/match.functions";
 import mascot from "@/assets/mascot.png";
 
@@ -29,7 +28,6 @@ export function Lobby({ gameType, title, subtitle, backTo }: {
   const go = async (action: () => Promise<{ id: string; invite_code: string | null; status: string }>) => {
     setError(null); setBusy(true);
     try {
-      await ensureChildSession();
       const room = await action();
       if (room.status === "waiting") {
         setHosted({ id: room.id, invite_code: room.invite_code ?? "" });

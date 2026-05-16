@@ -5,7 +5,7 @@ import { Send, Mic } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
 import { askCompanion } from "@/lib/companion.functions";
 import { isSpeechSupported, listenOnce, speak } from "@/lib/speech";
-import { addSession } from "@/lib/progress";
+import { recordSession } from "@/lib/sessions.functions";
 import mascot from "@/assets/mascot.png";
 
 export const Route = createFileRoute("/compagnon")({
@@ -16,6 +16,8 @@ type Msg = { role: "user" | "assistant"; content: string };
 
 function CompagnonPage() {
   const ask = useServerFn(askCompanion);
+  const record = useServerFn(recordSession);
+  const sessionStart = useRef<number>(Date.now());
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: "assistant",
@@ -60,12 +62,14 @@ function CompagnonPage() {
     }
     setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
     speak(res.reply);
-    addSession({
+    const dur = Math.round((Date.now() - sessionStart.current) / 1000);
+    record({ data: {
       type: "compagnon",
       score: 80,
-      durationSec: 30,
+      duration_sec: Math.max(1, dur),
       detail: trimmed.slice(0, 60),
-    });
+    }}).catch(() => {});
+    sessionStart.current = Date.now();
   };
 
   const handleMic = async () => {
@@ -88,7 +92,7 @@ function CompagnonPage() {
         <div className="flex items-center gap-3">
           <img src={mascot} alt="Foxy" className="h-14 w-14 animate-float" />
           <div>
-            <h1 className="text-2xl font-bold">Foxy, ton compagnon</h1>
+            <h1 className="text-2xl font-bold">Foxychat, ton compagnon</h1>
             <p className="text-sm text-muted-foreground">
               Parle-lui ou écris-lui, il t'écoute toujours.
             </p>

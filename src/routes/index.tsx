@@ -28,7 +28,7 @@ function Welcome() {
 
         <div className="mt-12 grid md:grid-cols-3 gap-5">
           <Link
-            to="/enfant"
+            to="/enfant/auth"
             className="group rounded-3xl bg-background p-8 shadow-soft hover:shadow-pop hover:-translate-y-1 transition-all"
           >
             <div className="rounded-2xl bg-primary/30 p-4 inline-block group-hover:scale-110 transition-transform">
